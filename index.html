@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-05-07 合宿アンケート分析</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #eef3f4;
+    --ink: #1d252c;
+    --muted: #65717b;
+    --line: #dce2e5;
+    --teal: #158f8f;
+    --teal-soft: #dff4f2;
+    --coral: #e5664d;
+    --coral-soft: #ffe7e1;
+    --amber: #c98916;
+    --amber-soft: #fff2d8;
+    --green: #3d8b55;
+    --green-soft: #e4f3e9;
+    --slate: #35414a;
+    --shadow: 0 14px 34px rgba(29, 37, 44, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, system-ui, sans-serif;
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+
+  .wrap {
+    width: min(1180px, calc(100% - 36px));
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #273139 0%, #41515a 58%, #4b675f 100%);
+    color: #fff;
+    padding: 48px 0 34px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr;
+    gap: 28px;
+    align-items: end;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: rgba(255,255,255,0.72);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1.08;
+    font-weight: 900;
+  }
+
+  .lead {
+    max-width: 720px;
+    margin: 18px 0 0;
+    color: rgba(255,255,255,0.84);
+    font-size: 16px;
+  }
+
+  .source {
+    justify-self: end;
+    width: 100%;
+    max-width: 320px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .source .label {
+    color: rgba(255,255,255,0.66);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .source strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 18px;
+  }
+
+  main {
+    padding: 26px 0 48px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: -54px;
+    margin-bottom: 22px;
+  }
+
+  .kpi {
+    min-height: 142px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .kpi .name {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .kpi .value {
+    margin: 8px 0 0;
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .kpi .note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .section {
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: end;
+    margin-bottom: 18px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .section-head p {
+    max-width: 560px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .panel {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fbfcfd;
+  }
+
+  .panel h3 {
+    margin: 0 0 14px;
+    font-size: 15px;
+  }
+
+  .bars {
+    display: grid;
+    gap: 12px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(124px, 180px) 1fr 44px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .bar-label {
+    color: #303942;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .bar {
+    height: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8edf0;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--teal);
+  }
+
+  .bar.coral span { background: var(--coral); }
+  .bar.amber span { background: var(--amber); }
+  .bar.green span { background: var(--green); }
+
+  .bar-count {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+  }
+
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .insight {
+    padding: 18px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+
+  .insight strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 15px;
+  }
+
+  .insight p {
+    margin: 0;
+    color: #4b5862;
+    font-size: 13px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    counter-reset: action;
+  }
+
+  .action {
+    counter-increment: action;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .action::before {
+    content: counter(action);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--slate);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .action h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .action p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .voices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  blockquote {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--teal);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  blockquote p {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  blockquote footer {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 920px;
+    border-collapse: collapse;
+    background: #fff;
+  }
+
+  th,
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #eef3f4;
+    color: #2d363e;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: #0f6667;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .tag.amber { background: var(--amber-soft); color: #79540b; }
+  .tag.coral { background: var(--coral-soft); color: #9f3420; }
+  .tag.green { background: var(--green-soft); color: #286039; }
+
+  .footer-note {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 920px) {
+    .hero,
+    .grid-2,
+    .insights,
+    .actions,
+    .voices {
+      grid-template-columns: 1fr;
+    }
+
+    .source { justify-self: stretch; max-width: none; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-head { display: block; }
+    .section-head p { margin-top: 8px; }
+  }
+
+  @media (max-width: 560px) {
+    .wrap { width: min(100% - 24px, 1180px); }
+    header { padding-top: 36px; }
+    .kpi-grid { grid-template-columns: 1fr; margin-top: -30px; }
+    .section { padding: 16px; }
+    .bar-row { grid-template-columns: 1fr; gap: 5px; }
+    .bar-count { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">BOOTCAMP SURVEY DASHBOARD</p>
+      <h1>2026-05-07 合宿アンケート分析</h1>
+      <p class="lead">回答9件をもとに、満足度・推奨意向・参加者の現状・次回改善ポイントを整理。個人名とメールアドレスは表示していません。</p>
+    </div>
+    <div class="source">
+      <div class="label">SOURCE</div>
+      <strong>Googleスプレッドシート</strong>
+      <div class="label" style="margin-top:10px;">最終取得: 2026-05-08</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="kpi-grid" aria-label="主要指標">
+      <div class="kpi">
+        <p class="name">回答数</p>
+        <div class="value">9</div>
+        <p class="note">2026/05/07 23:28〜23:51 の回答</p>
+      </div>
+      <div class="kpi">
+        <p class="name">満足以上</p>
+        <div class="value">100%</div>
+        <p class="note">満足5件、やや満足4件。不満系の回答なし。</p>
+      </div>
+      <div class="kpi">
+        <p class="name">推奨肯定</p>
+        <div class="value">89%</div>
+        <p class="note">「そう思う」「ややそう思う」が8件。</p>
+      </div>
+      <div class="kpi">
+        <p class="name">収益0円層</p>
+        <div class="value">89%</div>
+        <p class="note">初動支援・ゼロイチ支援の比重が高い。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>全体サマリー</h2>
+        <p>合宿内容の分かりやすさと丁寧な支援は高評価。次回は「作業時間」「動画制作の手順化」「収益化までの流れ」を強化すると改善幅が大きい。</p>
+      </div>
+      <div class="insights">
+        <div class="insight">
+          <strong>満足度は高い</strong>
+          <p>満足・やや満足のみで構成され、内容理解や意欲向上への言及が多い。</p>
+        </div>
+        <div class="insight">
+          <strong>対象はほぼ初期層</strong>
+          <p>週3時間未満が6件、先月収益0円が8件。初回投稿や基本操作の支援が刺さっている。</p>
+        </div>
+        <div class="insight">
+          <strong>次の壁は実行支援</strong>
+          <p>ジャンル選定と動画制作が最多課題。講義だけでなく、その場で進める時間が必要。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>定量結果</h2>
+        <p>回答数が少ないため、割合は方向性を見るための参考値。次回以降も同じ項目で継続すると比較しやすい。</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>満足度</h3>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label">満足</div>
+              <div class="bar green"><span style="width:55.6%"></span></div>
+              <div class="bar-count">5件</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">やや満足</div>
+              <div class="bar green"><span style="width:44.4%"></span></div>
+              <div class="bar-count">4件</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>他の人にも勧めたい内容だった</h3>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label">そう思う</div>
+              <div class="bar"><span style="width:44.4%"></span></div>
+              <div class="bar-count">4件</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">ややそう思う</div>
+              <div class="bar"><span style="width:44.4%"></span></div>
+              <div class="bar-count">4件</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">思わない</div>
+              <div class="bar coral"><span style="width:11.1%"></span></div>
+              <div class="bar-count">1件</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>週あたりの平均副業時間</h3>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label">3時間未満</div>
+              <div class="bar amber"><span style="width:66.7%"></span></div>
+              <div class="bar-count">6件</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">3〜7時間</div>
+              <div class="bar amber"><span style="width:33.3%"></span></div>
+              <div class="bar-count">3件</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>先月の副業収益</h3>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label">0円</div>
+              <div class="bar coral"><span style="width:88.9%"></span></div>
+              <div class="bar-count">8件</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">5万円〜10万円</div>
+              <div class="bar coral"><span style="width:11.1%"></span></div>
+              <div class="bar-count">1件</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>課題カテゴリ</h2>
+        <p>複数回答を集計。自由記述の「CapCutが分からない」「投稿レベルに達していない」は動画制作課題として解釈できる。</p>
+      </div>
+      <div class="panel">
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-label">ジャンル・案件選定</div>
+            <div class="bar"><span style="width:44.4%"></span></div>
+            <div class="bar-count">4件</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">動画制作</div>
+            <div class="bar"><span style="width:44.4%"></span></div>
+            <div class="bar-count">4件</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">モチベーション維持</div>
+            <div class="bar amber"><span style="width:22.2%"></span></div>
+            <div class="bar-count">2件</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">販売ページの作成</div>
+            <div class="bar coral"><span style="width:11.1%"></span></div>
+            <div class="bar-count">1件</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>次回改善アクション</h2>
+        <p>アンケートの声を運営改善に落とすなら、次の4点が優先度高め。</p>
+      </div>
+      <div class="actions">
+        <div class="action">
+          <h3>作業時間を明示的に増やす</h3>
+          <p>グループワークや個別作業の時間不足が出ているため、講義を短くして手を動かす枠を確保する。</p>
+        </div>
+        <div class="action">
+          <h3>動画制作手順を資料化する</h3>
+          <p>ダウンロード、保存、CapCut編集、投稿までを画面付きチェックリストにする。</p>
+        </div>
+        <div class="action">
+          <h3>収益化の全体像を冒頭で示す</h3>
+          <p>編集投稿の先にどうマネタイズするかを最初に置くと、学ぶ意味がつながりやすい。</p>
+        </div>
+        <div class="action">
+          <h3>レベル差を吸収する導線を作る</h3>
+          <p>初心者用の基本ルートと、進んでいる人向けの応用課題を分ける。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>参加者の声</h2>
+        <p>個人が特定されないよう匿名化し、内容のニュアンスが分かる範囲で掲載。</p>
+      </div>
+      <div class="voices">
+        <blockquote>
+          <p>動画投稿までの流れが分かりやすかった。</p>
+          <footer>満足 / 推奨肯定</footer>
+        </blockquote>
+        <blockquote>
+          <p>分からない部分が解決して、投稿する意欲が湧けた。</p>
+          <footer>やや満足 / 推奨肯定</footer>
+        </blockquote>
+        <blockquote>
+          <p>グループワークでの作業時間をもう少し必要だと感じた。</p>
+          <footer>やや満足 / 課題: 動画制作</footer>
+        </blockquote>
+        <blockquote>
+          <p>動画の保存、CapCut編集、投稿のやり方を後から見返せる資料にしてほしい。</p>
+          <footer>満足 / 改善要望</footer>
+        </blockquote>
+        <blockquote>
+          <p>実際にどのようにマネタイズするかを、はじめの流れの時に話してほしい。</p>
+          <footer>満足 / 改善要望</footer>
+        </blockquote>
+        <blockquote>
+          <p>理解度に個人差があるので、全体イベントは難しい部分もある。</p>
+          <footer>やや満足 / レベル差</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>匿名回答一覧</h2>
+        <p>メールアドレスと名前は除外。満足理由・課題・要望だけ確認できる形にしています。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>満足度</th>
+              <th>推奨意向</th>
+              <th>副業時間</th>
+              <th>収益</th>
+              <th>課題</th>
+              <th>満足度の理由 / 要望</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="tag green">満足</span></td>
+              <td><span class="tag">そう思う</span></td>
+              <td>3〜7時間</td>
+              <td>0円</td>
+              <td>モチベーション維持</td>
+              <td>動画投稿までの流れが分かりやすかった。</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="tag green">満足</span></td>
+              <td><span class="tag">ややそう思う</span></td>
+              <td>3〜7時間</td>
+              <td>5万円〜10万円</td>
+              <td>ジャンル・案件選定</td>
+              <td>投稿のゼロイチができた。</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="tag green">満足</span></td>
+              <td><span class="tag">そう思う</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>販売ページの作成</td>
+              <td>丁寧な解説で分かりやすかった。次回も楽しみという前向きな声。</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><span class="tag amber">やや満足</span></td>
+              <td><span class="tag">ややそう思う</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>モチベーション維持</td>
+              <td>分からない部分が解決し、投稿する意欲が湧いた。</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><span class="tag amber">やや満足</span></td>
+              <td><span class="tag">ややそう思う</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>ジャンル・案件選定</td>
+              <td>知らない点を丁寧に教えてもらえた。細かい説明への感謝。</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><span class="tag amber">やや満足</span></td>
+              <td><span class="tag">そう思う</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>動画制作 / CapCut / 時間不足</td>
+              <td>作業時間をもう少し必要と感じた。</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><span class="tag green">満足</span></td>
+              <td><span class="tag">そう思う</span></td>
+              <td>3〜7時間</td>
+              <td>0円</td>
+              <td>動画制作</td>
+              <td>初心者に優しく丁寧。手順資料、画面マーカー、収益化説明、質問時間の要望。</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><span class="tag green">満足</span></td>
+              <td><span class="tag coral">思わない</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>ジャンル・案件選定 / 動画制作</td>
+              <td>バズらせるコツや新しい商品の提示で視野が広がった。推奨しない理由は競争優位を保ちたい意図。</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td><span class="tag amber">やや満足</span></td>
+              <td><span class="tag">ややそう思う</span></td>
+              <td>3時間未満</td>
+              <td>0円</td>
+              <td>ジャンル・案件選定 / 動画制作</td>
+              <td>理解度に個人差があるため、全体イベントの難しさがある。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footer-note">注: 回答数が9件のため、数値は暫定的な傾向です。次回以降は同一設問で継続取得すると、比較とPDCA判断に使いやすくなります。</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
